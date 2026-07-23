@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #0B1929;
+    --navy-panel: #142438;
+    --navy-panel-light: #1B3049;
+    --amber: #FFA630;
+    --amber-dim: #B87823;
+    --sky-blue: #4FD1FF;
+    --text-main: #E8EEF2;
+    --text-muted: #7C8A99;
+    --line: #24384F;
+    --danger: #FF5C5C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy-deep);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(79, 209, 255, 0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255, 166, 48, 0.05), transparent 40%);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 2px;
+    border: 1px solid var(--amber-dim);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--navy-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--amber), transparent 70%);
+    opacity: 0.7;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-main);
+  }
+
+  .panel-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    background: var(--navy-deep);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--sky-blue);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 12px 14px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .input-row .unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 14px;
+    border-left: 1px solid var(--line);
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    background: var(--navy-panel-light);
+  }
+
+  .swap-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .swap-btn:hover {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+  }
+
+  .result {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .result-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: -0.01em;
+  }
+
+  .result-unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 19px; }
+    .result-value { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-mark">NOC · AVN</span>
+      <h1>Aviation Toolkit</h1>
+    </div>
+    <p>quick converters for flight training &amp; ground school</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- Speed: Knots <-> MPH -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Airspeed</span>
+        <span class="panel-id">KT ⇄ MPH</span>
+      </div>
+      <div class="field">
+        <label for="kt-input">Knots</label>
+        <div class="input-row">
+          <input type="number" id="kt-input" placeholder="0" oninput="fromKnots()">
+          <span class="unit">kt</span>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="document.getElementById('kt-input').value=''; document.getElementById('kt-result').textContent='—';">clear</button>
+      <div class="result">
+        <span class="result-value" id="kt-result">—</span>
+        <span class="result-unit">mph</span>
+      </div>
+    </div>
+
+    <!-- Altitude: Feet <-> Meters -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Altitude</span>
+        <span class="panel-id">FT ⇄ M</span>
+      </div>
+      <div class="field">
+        <label for="ft-input">Feet</label>
+        <div class="input-row">
+          <input type="number" id="ft-input" placeholder="0" oninput="fromFeet()">
+          <span class="unit">ft</span>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="document.getElementById('ft-input').value=''; document.getElementById('ft-result').textContent='—';">clear</button>
+      <div class="result">
+        <span class="result-value" id="ft-result">—</span>
+        <span class="result-unit">meters</span>
+      </div>
+    </div>
+
+    <!-- Temp: C <-> F -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">METAR Temp</span>
+        <span class="panel-id">°C ⇄ °F</span>
+      </div>
+      <div class="field">
+        <label for="c-input">Celsius</label>
+        <div class="input-row">
+          <input type="number" id="c-input" placeholder="0" oninput="fromCelsius()">
+          <span class="unit">°C</span>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="document.getElementById('c-input').value=''; document.getElementById('c-result').textContent='—';">clear</button>
+      <div class="result">
+        <span class="result-value" id="c-result">—</span>
+        <span class="result-unit">°F</span>
+      </div>
+    </div>
+
+    <!-- Distance: NM <-> Miles -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Distance</span>
+        <span class="panel-id">NM ⇄ MI</span>
+      </div>
+      <div class="field">
+        <label for="nm-input">Nautical Miles</label>
+        <div class="input-row">
+          <input type="number" id="nm-input" placeholder="0" oninput="fromNM()">
+          <span class="unit">nm</span>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="document.getElementById('nm-input').value=''; document.getElementById('nm-result').textContent='—';">clear</button>
+      <div class="result">
+        <span class="result-value" id="nm-result">—</span>
+        <span class="result-unit">statute miles</span>
+      </div>
+    </div>
+
+    <!-- Fuel: Gallons of Jet A -> Weight (lbs) -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Jet A Fuel</span>
+        <span class="panel-id">GAL → LBS</span>
+      </div>
+      <div class="field">
+        <label for="gal-input">Gallons</label>
+        <div class="input-row">
+          <input type="number" id="gal-input" placeholder="0" oninput="fromGallons()">
+          <span class="unit">gal</span>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="document.getElementById('gal-input').value=''; document.getElementById('gal-result').textContent='—';">clear</button>
+      <div class="result">
+        <span class="result-value" id="gal-result">—</span>
+        <span class="result-unit">lbs (@ 6.7 lb/gal)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>BUILT BY LUKE DAVIS · NORTHERN OKLAHOMA COLLEGE · AVIATION</footer>
+</div>
+
+<script>
+  function fromKnots() {
+    const kt = parseFloat(document.getElementById('kt-input').value);
+    const out = document.getElementById('kt-result');
+    out.textContent = isNaN(kt) ? '—' : (kt * 1.15078).toFixed(1);
+  }
+
+  function fromFeet() {
+    const ft = parseFloat(document.getElementById('ft-input').value);
+    const out = document.getElementById('ft-result');
+    out.textContent = isNaN(ft) ? '—' : (ft * 0.3048).toFixed(1);
+  }
+
+  function fromCelsius() {
+    const c = parseFloat(document.getElementById('c-input').value);
+    const out = document.getElementById('c-result');
+    out.textContent = isNaN(c) ? '—' : (c * 9/5 + 32).toFixed(1);
+  }
+
+  function fromNM() {
+    const nm = parseFloat(document.getElementById('nm-input').value);
+    const out = document.getElementById('nm-result');
+    out.textContent = isNaN(nm) ? '—' : (nm * 1.15078).toFixed(1);
+  }
+
+  function fromGallons() {
+    const gal = parseFloat(document.getElementById('gal-input').value);
+    const out = document.getElementById('gal-result');
+    out.textContent = isNaN(gal) ? '—' : (gal * 6.7).toFixed(1);
+  }
+</script>
+
+</body>
+</html>
