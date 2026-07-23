@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Study Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #0B1929;
+    --navy-panel: #142438;
+    --navy-panel-light: #1B3049;
+    --amber: #FFA630;
+    --amber-dim: #B87823;
+    --sky-blue: #4FD1FF;
+    --green: #4ADE80;
+    --text-main: #E8EEF2;
+    --text-muted: #7C8A99;
+    --line: #24384F;
+    --danger: #FF5C5C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy-deep);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(79, 209, 255, 0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255, 166, 48, 0.05), transparent 40%);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .wrap {
+    max-width: 640px;
+    width: 100%;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 2px;
+    border: 1px solid var(--amber-dim);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* deck selector */
+  .deck-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .deck-btn {
+    background: var(--navy-panel);
+    border: 1px solid var(--line);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .deck-btn.active {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  /* progress bar */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--navy-panel);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--sky-blue);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* card */
+  .card-stage {
+    perspective: 1200px;
+    height: 280px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--navy-panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+  }
+
+  .card-face::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--amber), transparent 70%);
+    opacity: 0.7;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .card-back { transform: rotateY(180deg); }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .card-text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .card-back .card-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--sky-blue);
+    line-height: 1.5;
+  }
+
+  .card-hint {
+    position: absolute;
+    bottom: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--navy-panel);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn-still {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-still:hover { background: rgba(255, 92, 92, 0.08); }
+
+  .btn-know {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .btn-know:hover { background: rgba(74, 222, 128, 0.08); }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .stats-row span.known { color: var(--green); }
+  .stats-row span.learning { color: var(--danger); }
+
+  .reset-btn {
+    display: block;
+    margin: 28px auto 0;
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { border-color: var(--amber-dim); color: var(--amber); }
+
+  .done-msg {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-mark">NOC · AVN</span>
+      <h1>Aviation Study Deck</h1>
+    </div>
+    <p>tap card to flip</p>
+  </header>
+
+  <div class="deck-select" id="deck-select"></div>
+
+  <div class="progress-row">
+    <span id="progress-label">0 / 0</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div id="study-area">
+    <div class="card-stage">
+      <div class="card" id="card">
+        <div class="card-face card-front">
+          <span class="card-label">Term</span>
+          <div class="card-text" id="front-text">—</div>
+          <span class="card-hint">tap to flip</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label">Definition</span>
+          <div class="card-text" id="back-text">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-still" onclick="mark(false)">Still Learning</button>
+      <button class="btn btn-know" onclick="mark(true)">I Know This</button>
+    </div>
+
+    <div class="stats-row">
+      <span>Known: <span class="known" id="known-count">0</span></span>
+      <span>Still learning: <span class="learning" id="learning-count">0</span></span>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetDeck()">reset this deck</button>
+
+  <footer>BUILT BY LUKE DAVIS · NORTHERN OKLAHOMA COLLEGE · AVIATION</footer>
+</div>
+
+<script>
+  const decks = {
+    "Airspace": [
+      { term: "Class A Airspace", def: "18,000 ft MSL up to FL600. IFR only, ATC clearance required, no VFR allowed." },
+      { term: "Class B Airspace", def: "Surrounds the busiest airports (like DFW). Shaped like an upside-down wedding cake. Requires ATC clearance to enter." },
+      { term: "Class C Airspace", def: "Surrounds airports with a control tower and radar. Requires two-way radio contact before entering." },
+      { term: "Class D Airspace", def: "Surrounds smaller towered airports. Requires two-way radio contact before entering." },
+      { term: "Class E Airspace", def: "Controlled airspace that doesn't fit A, B, C, or D. Often starts at 700 or 1,200 ft AGL." },
+      { term: "Class G Airspace", def: "Uncontrolled airspace. No ATC clearance or radio contact required, but VFR minimums still apply." }
+    ],
+    "Weather": [
+      { term: "METAR", def: "A routine hourly report of current weather conditions at an airport." },
+      { term: "TAF", def: "Terminal Aerodrome Forecast — a forecast of expected weather at an airport, usually valid 24-30 hours." },
+      { term: "Ceiling", def: "The height of the lowest layer of clouds reported as broken or overcast, not thin or scattered." },
+      { term: "AIRMET", def: "A weather advisory for conditions that could be hazardous to light aircraft, like moderate turbulence or icing." },
+      { term: "SIGMET", def: "A weather advisory for severe conditions hazardous to all aircraft, like severe turbulence, icing, or dust storms." },
+      { term: "Density Altitude", def: "Pressure altitude corrected for temperature. Affects aircraft performance — high density altitude means worse performance." }
+    ],
+    "Radio & ATC": [
+      { term: "NOTAM", def: "Notice to Air Missions — information about temporary changes to an airport or airspace, like closed runways." },
+      { term: "ATIS", def: "Automatic Terminal Information Service — a recorded broadcast of current airport conditions and info for pilots." },
+      { term: "Squawk", def: "The four-digit transponder code ATC assigns an aircraft so they can identify it on radar." },
+      { term: "Roger", def: "Radio call meaning 'I have received all of your last transmission.' Does not mean 'yes' or 'I will comply.'" },
+      { term: "Wilco", def: "Radio call meaning 'I have received your message, understand it, and will comply.'" },
+      { term: "Say Again", def: "A radio call used to ask the other station to repeat their last transmission." }
+    ],
+    "Airport Ops": [
+      { term: "FBO", def: "Fixed Base Operator — a business at an airport offering fuel, hangar space, and other services to pilots." },
+      { term: "Runway Incursion", def: "Any incorrect presence of an aircraft, vehicle, or person on a runway that's protected for landing or takeoff." },
+      { term: "Taxiway", def: "A defined path on an airport used for aircraft to move between runways, ramps, and gates." },
+      { term: "CTAF", def: "Common Traffic Advisory Frequency — the radio frequency pilots use to self-announce position at non-towered airports." },
+      { term: "Part 139", def: "The FAA regulation governing certification of airports that serve scheduled commercial airline service." },
+      { term: "Ramp", def: "The area of an airport used for parking, loading, fueling, and boarding aircraft." }
+    ]
+  };
+
+  let currentDeckName = Object.keys(decks)[0];
+  let currentIndex = 0;
+  let known = new Set();
+  let learning = new Set();
+  let order = [];
+
+  function buildDeckButtons() {
+    const container = document.getElementById('deck-select');
+    container.innerHTML = '';
+    Object.keys(decks).forEach(name => {
+      const btn = document.createElement('button');
+      btn.className = 'deck-btn' + (name === currentDeckName ? ' active' : '');
+      btn.textContent = name;
+      btn.onclick = () => switchDeck(name);
+      container.appendChild(btn);
+    });
+  }
+
+  function switchDeck(name) {
+    currentDeckName = name;
+    currentIndex = 0;
+    known = new Set();
+    learning = new Set();
+    order = decks[name].map((_, i) => i);
+    buildDeckButtons();
+    render();
+  }
+
+  function render() {
+    const deck = decks[currentDeckName];
+    const card = document.getElementById('card');
+    card.classList.remove('flipped');
+
+    const studyArea = document.getElementById('study-area');
+
+    if (currentIndex >= order.length) {
+      studyArea.innerHTML = `<div class="done-msg">Deck complete.<br>Known: ${known.size} · Still learning: ${learning.size}<br><br>Hit "reset this deck" to go again.</div>`;
+      updateProgress(deck.length, deck.length);
+      return;
+    }
+
+    const cardData = deck[order[currentIndex]];
+    document.getElementById('front-text').textContent = cardData.term;
+    document.getElementById('back-text').textContent = cardData.def;
+    updateProgress(currentIndex, deck.length);
+    updateStats();
+  }
+
+  function updateProgress(done, total) {
+    document.getElementById('progress-label').textContent = `${done} / ${total}`;
+    const pct = total === 0 ? 0 : (done / total) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  function updateStats() {
+    document.getElementById('known-count').textContent = known.size;
+    document.getElementById('learning-count').textContent = learning.size;
+  }
+
+  function mark(knowsIt) {
+    if (currentIndex >= order.length) return;
+    const idx = order[currentIndex];
+    if (knowsIt) { known.add(idx); learning.delete(idx); }
+    else { learning.add(idx); known.delete(idx); }
+    currentIndex++;
+    render();
+  }
+
+  function resetDeck() {
+    currentIndex = 0;
+    known = new Set();
+    learning = new Set();
+    order = decks[currentDeckName].map((_, i) => i);
+    document.getElementById('study-area').innerHTML = `
+      <div class="card-stage">
+        <div class="card" id="card" onclick="document.getElementById('card').classList.toggle('flipped')">
+          <div class="card-face card-front">
+            <span class="card-label">Term</span>
+            <div class="card-text" id="front-text">—</div>
+            <span class="card-hint">tap to flip</span>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-label">Definition</span>
+            <div class="card-text" id="back-text">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-still" onclick="mark(false)">Still Learning</button>
+        <button class="btn btn-know" onclick="mark(true)">I Know This</button>
+      </div>
+      <div class="stats-row">
+        <span>Known: <span class="known" id="known-count">0</span></span>
+        <span>Still learning: <span class="learning" id="learning-count">0</span></span>
+      </div>
+    `;
+    render();
+  }
+
+  // init
+  order = decks[currentDeckName].map((_, i) => i);
+  buildDeckButtons();
+  render();
+  document.getElementById('card').addEventListener('click', function() {
+    this.classList.toggle('flipped');
+  });
+</script>
+
+</body>
+</html>
